@@ -166,8 +166,12 @@ npm run fix
 ```
 
 **提交前必须：**
-- ✅ `npm run lint` 无错误
 - ✅ `npm run build` 构建成功
+- ESLint 配置可用时运行 `npm run lint`，并记录结果。
+
+#### 审阅源码
+
+复核源码发布副本时，用 `npm ci` 安装锁定版本的依赖，再运行 `npm run build`。已审阅的源码、构建配置、依赖锁文件、插件元数据、样式和维护文档一起同步。登录状态、导出的笔记和原始附件、私人工作区资料及本地发布 ZIP 留在本机。构建生成的 `main.js` 按插件发版流程单独打包。
 
 #### 提交信息规范
 
@@ -303,7 +307,7 @@ Closes #[Issue 编号]
 [添加截图展示变更]
 
 ## Checklist
-- [ ] 代码遵循项目规范（`npm run lint` 通过）
+- [ ] 已检查代码规范，并记录 lint 结果或配置缺口
 - [ ] 已添加必要的注释
 - [ ] 文档已更新（如果需要）
 - [ ] 手动测试通过
@@ -566,8 +570,12 @@ npm run fix
 ```
 
 **Before committing:**
-- ✅ `npm run lint` passes
 - ✅ `npm run build` succeeds
+- Run `npm run lint` when ESLint configuration is available and record the result.
+
+#### Reviewing the source snapshot
+
+Run `npm ci` and `npm run build` to verify the reviewed source snapshot. Sync reviewed code, build configuration, the dependency lockfile, plugin metadata, styles, and maintenance docs together. Keep login state, exported notes, original attachments, private workspace files, and local release ZIPs on the machine. Package the generated `main.js` separately for a plugin release.
 
 #### Commit Messages
 
@@ -681,7 +689,7 @@ Closes #[Issue number]
 [Add screenshots to demonstrate changes]
 
 ## Checklist
-- [ ] Code follows project standards (`npm run lint` passes)
+- [ ] Code style checked and lint results or missing configuration recorded
 - [ ] Added necessary comments
 - [ ] Documentation updated (if needed)
 - [ ] Manual testing passed
