@@ -13,6 +13,22 @@ import { generateCanvas } from '../obIntegration/canvas';
 import { GET_CACHE_LOC } from './const'
 
 
+const WINDOWS_RESERVED_FILENAME_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
+export function sanitizeFileName(rawTitle: string | undefined | null): string {
+    const cleaned = (rawTitle ?? '')
+        .replace(/[\x00-\x1f<>:"/\\|?*]/g, '_')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/[. ]+$/g, '');
+
+    if (!cleaned || /^_+$/.test(cleaned)) {
+        return 'Untitled';
+    }
+
+    return WINDOWS_RESERVED_FILENAME_RE.test(cleaned) ? `_${cleaned}` : cleaned;
+}
+
 export class GetImporter {
     private config: Record<string, any>;
     private app: App;
@@ -35,7 +51,8 @@ export class GetImporter {
         for (const [idx, memo] of flomo.memos.entries()) {
 
             const memoSubDir = `${this.config["getTarget"]}/${this.config["memoTarget"]}/${memo["date"]}`;
-            const memoFilePath = margeByDate ? `${memoSubDir}/memo@${memo["date"]}.md` : `${memoSubDir}/memo@${memo["title"]}_${flomo.memos.length - idx}.md`;
+            const safeTitle = sanitizeFileName(memo["title"]);
+            const memoFilePath = margeByDate ? `${memoSubDir}/memo@${memo["date"]}.md` : `${memoSubDir}/memo@${safeTitle}_${flomo.memos.length - idx}.md`;
 
             // 使用 Obsidian API 创建目录，而不是直接文件系统操作
             await this.app.vault.adapter.mkdir(memoSubDir);
@@ -365,7 +382,7 @@ export class GetImporter {
                     return i.content;
                 }).join("\n\n---\n\n");
 
-                const fileName = groupFiles[0].title + ".md";
+                const fileName = sanitizeFileName(groupFiles[0].title) + ".md";
                 await fs.writeFile(path.join(folder, fileName), content, 'utf8');
                 
 
@@ -374,7 +391,7 @@ export class GetImporter {
                     const memo = dayGroups[day][i];
                     // 如果当日仅有一条记录，则按照title(date).md保存
                     // 如果当日有多条需要分开保存，则按照title(date)_sequence.md保存
-                    let fileName = memo.title;
+                    let fileName = sanitizeFileName(memo.title);
                     // 添加序号，防止文件名冲突
                     if (dayGroups[day].length > 1) {
                         fileName += "_" + (i + 1);
